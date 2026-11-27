@@ -344,6 +344,20 @@ export const ALL_STYLE_TILES: StyleTile[] = [
 
 export const POSTFX_EFFECTS: PostFxSpec[] = [
   {
+    key: 'coloroverlay',
+    label: 'Color Overlay',
+    controls: [
+      { prop: 'overlayColor', label: 'Colour', kind: 'color' },
+      { prop: 'overlayOpacity', label: 'Opacity', min: 0, max: 100 },
+      {
+        prop: 'overlayBlend',
+        label: 'Blend',
+        kind: 'select',
+        options: BLEND_MODES.map((v) => ({ value: v, label: v })),
+      },
+    ],
+  },
+  {
     key: 'vignette',
     label: 'Vignette',
     controls: [
@@ -605,19 +619,36 @@ export function createDefaultState(): EngineState {
       sfx_cyanotype_blue: 0.65,
       sfx_cyanotype_age: 0.5,
       sfx_cyanotype_paper: 0.3,
+      sfx_cyanotype_bleed: 0.25,
+      sfx_cyanotype_brush: 0,
+      sfx_cyanotype_rinse: 0,
       sfx_hexhalftone_size: 13,
       sfx_hexhalftone_angle: 0,
       sfx_hexhalftone_color: 0,
+      sfx_hexhalftone_paper: 0.45,
+      sfx_hexhalftone_shape: 0,
       sfx_paperstock_intensity: 0.8,
       sfx_paperstock_crumple: 0.95,
+      sfx_paperstock_crumple_scale: 5,
+      sfx_paperstock_flatness: 7,
+      sfx_paperstock_displace: 0.0016,
+      sfx_paperstock_fiber: 0.44,
+      sfx_paperstock_fiber_scale: 1.7,
+      sfx_paperstock_light_angle: 0.18,
+      sfx_paperstock_light_elev: 0.52,
+      sfx_paperstock_tear: 0,
       sfx_oilpool_scale: 1,
       sfx_oilpool_bands: 0.6,
       sfx_oilpool_strength: 0.6,
+      sfx_oilpool_islands: 0,
       sfx_anodized_shift: 0.18,
+      sfx_anodized_brush: 0.5,
       sfx_anodized_metal: 0.6,
+      sfx_anodized_torch: 0,
     },
 
     pfx: {
+      coloroverlay: { enabled: false, overlayColor: '#ffffff', overlayOpacity: 50, overlayBlend: 'Normal' },
       vignette: { enabled: false, intensity: 40, size: 65, feather: 50, roundness: 80, shape: 'round', color: '#000000' },
       scanLines: { enabled: false, intensity: 35, spacing: 3, thickness: 1, color: '#000000' },
       crtCurve: { enabled: false, intensity: 30 },
@@ -638,5 +669,8 @@ export function createDefaultState(): EngineState {
     },
 
     recording: false,
+
+    device: 'desktop',
+    recipeUrl: null,
   };
 }

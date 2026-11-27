@@ -15,23 +15,28 @@ import { renderFrame } from '../engine/pipeline';
 import { isTextExportableMode } from '../engine/renderers/asciiRenderer';
 import {
   applyTileToState,
+  buildShareUrl,
   engineState,
   notifyEngine,
   shuffleStyle,
   subscribeEngine,
   useEngineSelector,
 } from '../engine/store';
+import { DeviceType } from '../engine/types';
 
 interface CanvasViewportProps {
   zoom: number;
   compareActive: boolean;
+  device: DeviceType;
 }
 
-export const CanvasViewport: React.FC<CanvasViewportProps> = ({ zoom, compareActive }) => {
+export const CanvasViewport: React.FC<CanvasViewportProps> = ({ zoom, compareActive, device }) => {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
 
   const [exportOpen, setExportOpen] = useState(false);
+  const [shareOpen, setShareOpen] = useState(false);
+  const [shareUrl, setShareUrl] = useState('');
   const [exportFormat, setExportFormat] = useState<'png' | 'jpg' | 'txt' | 'html' | 'svg' | 'json' | 'md' | 'mp4'>('png');
   const [exportScale, setExportScale] = useState<1 | 2 | 3 | 4>(2);
   const [exportMsg, setExportMsg] = useState('');
@@ -130,6 +135,13 @@ export const CanvasViewport: React.FC<CanvasViewportProps> = ({ zoom, compareAct
     } catch (err) {
       setExportMsg(err instanceof Error ? err.message : 'Export failed');
     }
+  };
+
+  const generateShareUrl = () => {
+    const { source: _src, recipeUrl: _ru, ...snapshot } = engineState;
+    const url = buildShareUrl(engineState.renderMode, snapshot);
+    setShareUrl(url);
+    setShareOpen(true);
   };
 
   return (
@@ -259,8 +271,63 @@ export const CanvasViewport: React.FC<CanvasViewportProps> = ({ zoom, compareAct
             <div style={{ marginTop: 8, fontSize: 11, color: '#f59e0b' }}>{exportMsg}</div>
           )}
 
+          <div className="export-sec-label">SHARE LINK</div>
+          <div style={{ display: 'flex', gap: 6, marginBottom: 10 }}>
+            <input
+              className="text-input"
+              style={{ flex: 1, fontSize: 10 }}
+              value={shareUrl}
+              readOnly
+            />
+            <button
+              type="button"
+              className="pill-btn"
+              onClick={() => {
+                navigator.clipboard.writeText(shareUrl);
+                setExportMsg('Link copied');
+              }}
+            >
+              Copy
+            </button>
+          </div>
+
           <button type="button" className="export-cta" onClick={runExport}>
             Export {exportFormat.toUpperCase()}
+          </button>
+        </div>
+      )}
+
+      {shareOpen && (
+        <div className="export-popover" role="dialog" aria-label="Share">
+          <div className="export-title">
+            <span>Share</span>
+            <button type="button" className="icon-btn" onClick={() => setShareOpen(false)}>
+              <X size={14} />
+            </button>
+          </div>
+
+          <div className="export-sec-label">LINK</div>
+          <div style={{ display: 'flex', gap: 6, marginBottom: 10 }}>
+            <input
+              className="text-input"
+              style={{ flex: 1, fontSize: 10 }}
+              value={shareUrl}
+              readOnly
+            />
+            <button
+              type="button"
+              className="pill-btn"
+              onClick={() => {
+                navigator.clipboard.writeText(shareUrl);
+                setExportMsg('Link copied');
+              }}
+            >
+              Copy
+            </button>
+          </div>
+
+          <button type="button" className="export-cta" onClick={() => setShareOpen(false)}>
+            Done
           </button>
         </div>
       )}
@@ -310,6 +377,14 @@ export const CanvasViewport: React.FC<CanvasViewportProps> = ({ zoom, compareAct
         >
           <Download size={14} />
           <span>Export</span>
+        </button>
+        <button
+          type="button"
+          className="dock-btn"
+          onClick={generateShareUrl}
+        >
+          <Shuffle size={14} />
+          <span>Share</span>
         </button>
       </div>
     </main>

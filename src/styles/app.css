@@ -815,14 +815,6 @@ select, .text-input {
 
 /* Modal */
 .modal-backdrop {
-  position: fixed;
-  inset: 0;
-  background: rgba(0, 0, 0, 0.78);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  z-index: 60;
-}
 
 .modal-card {
   background: rgb(14, 14, 16);
@@ -831,4 +823,68 @@ select, .text-input {
   width: 440px;
   max-width: 92vw;
   padding: 18px;
+}
+
+/* Device-based responsive adjustments */
+.topbar[data-device='phone'] {
+  height: 44px;
+  min-height: 44px;
+  padding: 0 8px;
+}
+
+.topbar[data-device='phone'] .segmented {
+  display: none;
+}
+
+.topbar[data-device='phone'] .brand span {
+  display: none;
+}
+
+.topbar[data-device='tablet'] .workspace-body {
+  flex-direction: column;
+}
+
+.topbar[data-device='tablet'] .styles-sidebar {
+  width: 100%;
+  min-width: 100%;
+  height: 200px;
+  border-right: none;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.topbar[data-device='tablet'] .right-dock {
+  display: none;
+}
+
+.topbar[data-device='phone'] .right-dock {
+  display: none;
+}
+
+.topbar[data-device='phone'] .styles-sidebar {
+  width: 100%;
+  min-width: 100%;
+  height: 180px;
+  border-right: none;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.topbar[data-device='phone'] .bottom-dock {
+  bottom: 12px;
+  height: 42px;
+}
+
+.topbar[data-device='phone'] .dock-btn {
+  height: 34px;
+  padding: 0 10px;
+  font-size: 11px;
+  gap: 5px;
+}
+
+.topbar[data-device='phone'] .dock-btn span {
+  display: none;
+}
+
+.bottom-dock {
+  flex-wrap: wrap;
+  justify-content: center;
 }

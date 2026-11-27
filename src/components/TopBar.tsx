@@ -14,7 +14,7 @@ import {
   Menu,
   Sparkles,
 } from 'lucide-react';
-import { WorkspaceMode } from '../engine/types';
+import { WorkspaceMode, DeviceType } from '../engine/types';
 import { canRedo, canUndo, redoEngine, undoEngine, useEngineSelector } from '../engine/store';
 
 interface TopBarProps {
@@ -29,6 +29,7 @@ interface TopBarProps {
   onOpenCrop: () => void;
   onOpenRecipes: () => void;
   onOpenHelp: () => void;
+  device: DeviceType;
 }
 
 export const TopBar: React.FC<TopBarProps> = ({
@@ -43,13 +44,14 @@ export const TopBar: React.FC<TopBarProps> = ({
   onOpenCrop,
   onOpenRecipes,
   onOpenHelp,
+  device,
 }) => {
   const textEnabled = useEngineSelector((s) => s.textEnabled);
   const undoOk = canUndo();
   const redoOk = canRedo();
 
   return (
-    <header className="topbar">
+    <header className="topbar" data-device={device}>
       <div className="topbar-left">
         <div className="brand">
           <Sparkles size={15} />

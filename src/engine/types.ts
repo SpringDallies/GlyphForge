@@ -3,6 +3,8 @@ export type LeftModeTab = 'realtime' | 'generative';
 export type LeftSubTab = 'explore' | 'favorites' | 'recipes';
 export type FlowLeftTab = 'styles' | 'effects';
 
+export type DeviceType = 'phone' | 'tablet' | 'desktop';
+
 export type RightRailGroup =
   | 'style'
   | 'depth'
@@ -195,6 +197,12 @@ export interface EngineState {
 
   // Post FX bag
   pfx: Record<string, Record<string, unknown>>;
+
+  // Device detection
+  device: DeviceType;
+
+  // Recipe / share URL state
+  recipeUrl: string | null;
 
   // Recording / export state
   recording: boolean;

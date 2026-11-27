@@ -1,6 +1,6 @@
 import { useSyncExternalStore } from 'react';
 import { createDefaultState, ALL_STYLE_TILES, CHAR_SETS } from './catalog';
-import { EngineState, SavedRecipe, StyleTile } from './types';
+import { EngineState, SavedRecipe, StyleTile, DeviceType } from './types';
 
 export const engineState: EngineState = createDefaultState();
 
@@ -199,6 +199,102 @@ export function useEngineSelector<T>(selector: (s: EngineState) => T): T {
     () => selector(engineState),
     () => selector(engineState),
   );
+}
+
+/* ===============================================================
+   Device detection (mirrors ASCII Magic: phone <=700, tablet <=1100)
+   =============================================================== */
+export function detectDevice(): DeviceType {
+  if (typeof window === 'undefined') return 'desktop';
+  const e = Math.min(window.innerWidth, window.innerHeight);
+  if (e <= 700) {
+    const coarse =
+      window.matchMedia?.('(pointer: coarse)').matches ||
+      window.matchMedia?.('(any-pointer: coarse)').matches ||
+      navigator.maxTouchPoints > 0;
+    return coarse ? 'phone' : 'desktop';
+  }
+  if (e <= 1100) {
+    const coarse =
+      window.matchMedia?.('(pointer: coarse)').matches ||
+      window.matchMedia?.('(any-pointer: coarse)').matches;
+    return coarse ? 'tablet' : 'desktop';
+  }
+  return 'desktop';
+}
+
+let deviceListeners = new Set<(d: DeviceType) => void>();
+let currentDevice: DeviceType = 'desktop';
+
+export function subscribeDevice(fn: (d: DeviceType) => void): () => void {
+  deviceListeners.add(fn);
+  return () => deviceListeners.delete(fn);
+}
+
+export function getDevice(): DeviceType {
+  return currentDevice;
+}
+
+export function initDevice(): void {
+  if (typeof window === 'undefined') return;
+  const update = () => {
+    const d = detectDevice();
+    if (d !== currentDevice) {
+      currentDevice = d;
+      deviceListeners.forEach((fn) => fn(d));
+    }
+  };
+  update();
+  window.addEventListener('resize', update, { passive: true });
+  window.addEventListener('orientationchange', update, { passive: true });
+  window.matchMedia?.('(pointer: coarse)').addEventListener('change', update, { passive: true });
+  window.matchMedia?.('(any-pointer: coarse)').addEventListener('change', update, { passive: true });
+}
+
+/* ===============================================================
+   Recipe URL sharing (base64 encode/decode, /app?r=<base64>&demo=1)
+   =============================================================== */
+function b64Encode(str: string): string {
+  return btoa(unescape(encodeURIComponent(str)));
+}
+
+function b64Decode(str: string): string {
+  return decodeURIComponent(escape(atob(str)));
+}
+
+export function serializeRecipe(s: EngineState): string {
+  const { source: _src, recording: _rec, recipeUrl: _ru, ...rest } = s;
+  const obj: Record<string, unknown> = {};
+  for (const [k, v] of Object.entries(rest)) {
+    if (v === undefined || v === null) continue;
+    obj[k] = v;
+  }
+  const json = JSON.stringify(obj);
+  return b64Encode(json).replace(/=+$/, '');
+}
+
+export function parseRecipeUrl(urlParam: string): Partial<EngineState> | null {
+  try {
+    const padded = urlParam + '='.repeat((4 - (urlParam.length % 4)) % 4);
+    const json = b64Decode(padded);
+    return JSON.parse(json);
+  } catch {
+    return null;
+  }
+}
+
+export function buildShareUrl(renderMode: string, snapshot: Partial<EngineState>): string {
+  const recipe = serializeRecipe({ ...createDefaultState(), ...snapshot } as EngineState);
+  const base = typeof window !== 'undefined' ? window.location.origin : '';
+  return `${base}/app?r=${encodeURIComponent(recipe)}&demo=1`;
+}
+
+export function readRecipeFromUrl(): Partial<EngineState> | null {
+  if (typeof window === 'undefined') return null;
+  const params = new URLSearchParams(window.location.search);
+  const r = params.get('r');
+  if (!r) return null;
+  return parseRecipeUrl(decodeURIComponent(r));
 }
 
 /** Generate a rich default high-contrast studio sample canvas so the app renders immediately on load. */

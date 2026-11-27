@@ -166,4 +166,19 @@ export function applyPostProcessing(
     ctx.fillRect(0, 0, w, h);
     ctx.restore();
   }
+
+  // 9. Color Overlay
+  if (pfx.coloroverlay?.enabled) {
+    const opacity = Math.max(0, Math.min(1, Number(pfx.coloroverlay.overlayOpacity ?? 50) / 100));
+    const blend = String(pfx.coloroverlay.overlayBlend ?? 'Normal');
+    const color = String(pfx.coloroverlay.overlayColor ?? '#ffffff');
+    if (opacity > 0) {
+      ctx.save();
+      ctx.globalAlpha = opacity;
+      if (blend !== 'Normal') ctx.globalCompositeOperation = blend.toLowerCase().replace(' ', '-') as any;
+      ctx.fillStyle = color;
+      ctx.fillRect(0, 0, w, h);
+      ctx.restore();
+    }
+  }
 }

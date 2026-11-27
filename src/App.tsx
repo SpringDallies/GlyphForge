@@ -5,7 +5,15 @@ import { FlowWorkspace } from './components/FlowWorkspace';
 import { PropertiesPanel } from './components/PropertiesPanel';
 import { StylesSidebar } from './components/StylesSidebar';
 import { TopBar } from './components/TopBar';
-import { createDefaultSampleCanvas, engineState, notifyEngine } from './engine/store';
+import {
+  createDefaultSampleCanvas,
+  engineState,
+  initDevice,
+  notifyEngine,
+  readRecipeFromUrl,
+  subscribeDevice,
+  updateEngine,
+} from './engine/store';
 import { LeftSubTab, WorkspaceMode } from './engine/types';
 
 export const App: React.FC = () => {
@@ -15,6 +23,13 @@ export const App: React.FC = () => {
   const [compareActive, setCompareActive] = useState(false);
   const [cropOpen, setCropOpen] = useState(false);
   const [helpOpen, setHelpOpen] = useState(false);
+  const [device, setDevice] = useState<'phone' | 'tablet' | 'desktop'>('desktop');
+
+  useEffect(() => {
+    initDevice();
+    const unsub = subscribeDevice((d) => setDevice(d));
+    return unsub;
+  }, []);
 
   useEffect(() => {
     if (!engineState.source) {
@@ -27,7 +42,25 @@ export const App: React.FC = () => {
       engineState.originalSourceH = sample.height;
       notifyEngine();
     }
+
+    // Apply recipe from URL if present
+    const recipe = readRecipeFromUrl();
+    if (recipe) {
+      const { source, sourceType, sourceName, sourceW, sourceH, originalSourceW, originalSourceH } = engineState;
+      Object.assign(engineState, recipe, {
+        source,
+        sourceType,
+        sourceName,
+        sourceW,
+        sourceH,
+        originalSourceW,
+        originalSourceH,
+      });
+      notifyEngine();
+    }
   }, []);
+
+  // ... rest of the component
 
   const rotateSource = (dir: 1 | -1) => {
     const src = engineState.source;
@@ -67,6 +100,7 @@ export const App: React.FC = () => {
           setSubTab('recipes');
         }}
         onOpenHelp={() => setHelpOpen(true)}
+        device={device}
       />
 
       <div className="workspace-body">
@@ -78,7 +112,7 @@ export const App: React.FC = () => {
 
         {workspace === 'studio' ? (
           <>
-            <CanvasViewport zoom={zoom} compareActive={compareActive} />
+            <CanvasViewport zoom={zoom} compareActive={compareActive} device={device} />
             <PropertiesPanel />
           </>
         ) : (
