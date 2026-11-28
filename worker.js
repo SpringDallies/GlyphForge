@@ -49,6 +49,12 @@ export default {
       return new Response(res.body, { status: res.status, headers });
     }
 
+    // Fix doubled /app/_next//app/_next/ prefix from Turbopack lazy chunks
+    if (/^\/app\/_next\/+app\/_next\//.test(pathname)) {
+      const fixed = pathname.replace(/^\/app\/_next\/+app\/_next\//, "/app/_next/");
+      return env.ASSETS.fetch(new Request(new URL(fixed, url), request));
+    }
+
     return env.ASSETS.fetch(request);
   },
 };
