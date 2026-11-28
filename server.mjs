@@ -7,7 +7,7 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const PUBLIC_DIR = path.join(__dirname, "public");
 const APP_HTML = path.join(__dirname, "app.html");
 
-const HOST = process.env.HOST || "127.0.0.2";
+const HOST = process.env.HOST || "0.0.0.0";
 const PORT = Number(process.env.PORT || 4173);
 
 const MIME = {
