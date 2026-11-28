@@ -39,4 +39,16 @@
     cleanUI();
     new MutationObserver(cleanUI).observe(document.documentElement, { childList: true, subtree: true });
   });
+
+  // Block external link clicks (prevent navigation away from GlyphForge)
+  document.addEventListener('click', function (e) {
+    var a = e.target.closest('a[href]');
+    if (!a) return;
+    var href = a.getAttribute('href') || '';
+    var isExternal = /^https?:\/\//i.test(href) && !href.startsWith(location.origin);
+    if (isExternal || href.includes('ascii-magic.com')) {
+      e.preventDefault();
+      e.stopPropagation();
+    }
+  }, true);
 })();

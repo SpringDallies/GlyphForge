@@ -26,6 +26,17 @@ export default {
       });
     }
 
+    // Stub API endpoints for missing backend routes
+    if (pathname.startsWith("/api/")) {
+      return new Response(JSON.stringify({ ok: true, data: null }), {
+        status: 200,
+        headers: {
+          "Content-Type": "application/json",
+          "Access-Control-Allow-Origin": "*",
+        },
+      });
+    }
+
     if (pathname === "/") {
       return Response.redirect(new URL("/app", url), 302);
     }

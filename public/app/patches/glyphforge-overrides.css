@@ -17,7 +17,11 @@ button[aria-label="Sign in"],
 .pl-overlay,
 .pm-overlay,
 .sn-card,
-.eu-overlay {
+.eu-overlay,
+.main-menu a[href*="ascii-magic.com"],
+.main-menu a[href*="/docs"],
+.main-menu a[href*="/changelog"],
+.main-menu a[href*="/privacy"] {
   display: none !important;
 }
 
