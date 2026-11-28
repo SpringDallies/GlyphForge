@@ -32,7 +32,10 @@ export default {
 
     // Serve app shell for /app and /app/ (Next.js app base path)
     if (pathname === "/app" || pathname === "/app/") {
-      return env.ASSETS.fetch(new URL("/app/index.html", url));
+      const res = await env.ASSETS.fetch(new Request(new URL("/app/index.html", url), request));
+      const headers = new Headers(res.headers);
+      headers.set("Cache-Control", "private, no-cache, no-store, max-age=0, must-revalidate");
+      return new Response(res.body, { status: res.status, headers });
     }
 
     return env.ASSETS.fetch(request);
