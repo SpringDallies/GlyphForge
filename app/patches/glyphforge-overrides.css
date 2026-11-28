@@ -1,0 +1,67 @@
+/* GlyphForge Overrides */
+.pro-btn,
+button[aria-label="Go Pro"],
+.au-card__sell,
+.spatial-navbar__help,
+.feedback-backdrop,
+#menu-bug,
+#menu-feature,
+.menu-group:has(#menu-bug),
+.menu-group:has(#menu-bug) + .menu-divider,
+.ai-fb,
+.ss-cat,
+.mob-modes,
+.mob-seg,
+button[aria-label="Sign in"],
+.spatial-navbar__account,
+.pl-overlay,
+.pm-overlay,
+.sn-card,
+.eu-overlay {
+  display: none !important;
+}
+
+/* Fix Pro-locked sliders/toggles/selects — remove opacity lock */
+.properties-dock__body input[type="range"],
+.properties-dock__body input[type="range"]::-webkit-slider-runnable-track,
+.properties-dock__body input[type="range"]::-webkit-slider-thumb,
+.properties-dock__body select,
+.properties-dock__body button,
+.properties-dock__body label,
+.properties-dock__body .toggle,
+.properties-dock__body .toggle__track,
+.properties-dock__body .toggle__thumb {
+  opacity: 1 !important;
+  pointer-events: auto !important;
+  cursor: pointer !important;
+}
+
+/* Hide the lock overlay icons inside property panels */
+.pd-lock,
+.pd-lock-icon,
+[class*="lock-icon"],
+[class*="pd__lock"] {
+  display: none !important;
+}
+
+/* Ensure the whole dock body is interactive */
+.properties-dock__body {
+  pointer-events: auto !important;
+}
+
+/* Remove any greyed-out / inert state from containers */
+.properties-dock__body.is-locked,
+.properties-dock__body[data-locked],
+.properties-dock__section.is-locked {
+  opacity: 1 !important;
+  pointer-events: auto !important;
+}
+
+/* Fix animation panel toggle */
+.animation-dock input[type="range"],
+.animation-dock select,
+.animation-dock button,
+.animation-dock .toggle {
+  opacity: 1 !important;
+  pointer-events: auto !important;
+}

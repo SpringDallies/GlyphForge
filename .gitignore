@@ -8,6 +8,10 @@ dist/
 ascii-magic-app.html
 ascii-magic-chunks/
 
+# Next.js build chunks (contain secrets + large binaries; app shell
+# renders from inlined CSS, interactive editor not deployable from capture)
+app/_next/static/
+
 # Logs
 *.log
 npm-debug.log*
