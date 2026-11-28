@@ -1,9 +1,8 @@
 export default {
-  async fetch(request, env, ctx) {
+  async fetch(request, env) {
     const url = new URL(request.url);
     const pathname = decodeURIComponent(url.pathname);
 
-    // Handle CORS preflight
     if (request.method === "OPTIONS") {
       return new Response(null, {
         status: 204,
@@ -15,7 +14,6 @@ export default {
       });
     }
 
-    // No-op API endpoints (mirror server.mjs behavior)
     if (
       request.method === "POST" &&
       (pathname === "/api/track" ||
@@ -24,25 +22,14 @@ export default {
     ) {
       return new Response(null, {
         status: 204,
-        headers: {
-          "Access-Control-Allow-Origin": "*",
-        },
+        headers: { "Access-Control-Allow-Origin": "*" },
       });
     }
 
-    // Only GET/HEAD are served
-    if (request.method !== "GET" && request.method !== "HEAD") {
-      return new Response("Method Not Allowed", {
-        status: 405,
-        headers: { "Content-Type": "text/plain; charset=utf-8" },
-      });
+    if (pathname === "/") {
+      return Response.redirect(new URL("/app", url), 302);
     }
 
-    // Serve static assets from the public/ directory
-    try {
-      return await env.ASSETS.fetch(request);
-    } catch {
-      return new Response("Not Found", { status: 404 });
-    }
+    return env.ASSETS.fetch(request);
   },
 };
