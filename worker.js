@@ -30,6 +30,11 @@ export default {
       return Response.redirect(new URL("/app", url), 302);
     }
 
+    // Serve app shell for /app and /app/ (Next.js app base path)
+    if (pathname === "/app" || pathname === "/app/") {
+      return env.ASSETS.fetch(new URL("/app/index.html", url));
+    }
+
     return env.ASSETS.fetch(request);
   },
 };
